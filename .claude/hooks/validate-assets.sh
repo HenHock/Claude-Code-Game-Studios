@@ -50,7 +50,11 @@ fi
 # Input schema (PostToolUse for Write/Edit):
 # { "tool_name": "Write", "tool_input": { "file_path": "assets/data/foo.json", "content": "..." } }
 
-INPUT=$(cat)
+# Bounded stdin read: a bare `$(cat)` blocks forever when the caller never
+# closes the pipe, leaving an orphan bash.exe. `-d ''` reads to EOF, `-t 5` caps
+# the wait, partial input survives a timeout, and the non-zero status at EOF is
+# ignored.
+IFS= read -r -t 5 -d '' INPUT || true
 
 # Parse file path -- use jq if available, fall back to grep
 if command -v jq >/dev/null 2>&1; then

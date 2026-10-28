@@ -48,7 +48,11 @@ if [ -f .claude/hooks/yaml-helper.sh ]; then
     session_state_enabled || exit 0
 fi
 
-INPUT=$(cat)
+# Bounded stdin read: a bare `$(cat)` blocks forever when the caller never
+# closes the pipe, leaving an orphan bash.exe. `-d ''` reads to EOF, `-t 5` caps
+# the wait, partial input survives a timeout, and the non-zero status at EOF is
+# ignored.
+IFS= read -r -t 5 -d '' INPUT || true
 
 # SubagentStop also fires when Claude Code's own internal agents finish (prompt
 # suggestions, /btw side questions). Those arrive with agent_type set to an

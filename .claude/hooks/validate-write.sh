@@ -48,7 +48,11 @@ fi
 # { "tool_name": "Edit",  "tool_input": { "file_path": "...", "old_string": "...",
 #                                         "new_string": "...", "replace_all": false } }
 
-INPUT=$(cat)
+# Bounded stdin read: a bare `$(cat)` blocks forever when the caller never
+# closes the pipe, leaving an orphan bash.exe. `-d ''` reads to EOF, `-t 5` caps
+# the wait, partial input survives a timeout, and the non-zero status at EOF is
+# ignored.
+IFS= read -r -t 5 -d '' INPUT || true
 
 # Most writes touch none of the guarded files. Leave before any parsing, with
 # builtins only: every rule needs a subagent's agent_type in the payload, one

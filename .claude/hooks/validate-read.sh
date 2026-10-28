@@ -31,7 +31,11 @@ fi
 # Input schema (PreToolUse for Read):
 # { "tool_name": "Read", "tool_input": { "file_path": "...", "offset": 1, "limit": 200 } }
 
-INPUT=$(cat)
+# Bounded stdin read: a bare `$(cat)` blocks forever when the caller never
+# closes the pipe, leaving an orphan bash.exe. `-d ''` reads to EOF, `-t 5` caps
+# the wait, partial input survives a timeout, and the non-zero status at EOF is
+# ignored.
+IFS= read -r -t 5 -d '' INPUT || true
 
 # Most reads are of none of the watched folders. Leave before any parsing, with
 # builtins only. Only the file_path value is tested, and only its part below

@@ -35,7 +35,11 @@ fi
 #
 # Segments: ctx% | model | production stage [| Epic > Feature > Task]
 
-input=$(cat)
+# Bounded stdin read: a bare `$(cat)` blocks forever when the caller abandons a
+# render without closing the pipe, leaving an orphan bash.exe per render.
+# `-d ''` reads to EOF, `-t 3` caps the wait, input read before a timeout is
+# kept, and the non-zero status at EOF (or timeout) is ignored.
+IFS= read -r -t 3 -d '' input || true
 
 # --- Parse JSON (jq with grep fallback) ---
 # project_dir first: current_dir follows every `cd`, so after `cd src` the

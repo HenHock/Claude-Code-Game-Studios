@@ -37,7 +37,11 @@ fi
 # Input schema (PreToolUse for Bash):
 # { "tool_name": "Bash", "tool_input": { "command": "git commit -m ..." } }
 
-INPUT=$(cat)
+# Bounded stdin read: a bare `$(cat)` blocks forever when the caller never
+# closes the pipe, leaving an orphan bash.exe. `-d ''` reads to EOF, `-t 5` caps
+# the wait, partial input survives a timeout, and the non-zero status at EOF is
+# ignored.
+IFS= read -r -t 5 -d '' INPUT || true
 
 # Most Bash and PowerShell calls do not mention git at all. Leave before any
 # parsing: this hook runs on every one of them, and the parse is most of its

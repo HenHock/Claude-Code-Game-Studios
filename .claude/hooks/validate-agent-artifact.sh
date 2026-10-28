@@ -54,7 +54,11 @@ fi
 # { "agent_id": "...", "agent_type": "qa-tester", "agent_transcript_path": "...",
 #   "last_assistant_message": "..." }
 
-INPUT=$(cat)
+# Bounded stdin read: a bare `$(cat)` blocks forever when the caller never
+# closes the pipe, leaving an orphan bash.exe. `-d ''` reads to EOF, `-t 5` caps
+# the wait, partial input survives a timeout, and the non-zero status at EOF is
+# ignored.
+IFS= read -r -t 5 -d '' INPUT || true
 
 # Claude Code's internal agents arrive with an empty agent_type
 # (log-agent-stop.sh skips them for the same reason).
