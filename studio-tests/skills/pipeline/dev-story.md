@@ -93,7 +93,7 @@ Fixture defaults.
    briefing the story path, TR-ID lookup, the story's ADR Decision Summary and
    Implementation Notes inline, the Core layer rules, and the test file path
    with the test requirement
-6. Confirms the agent finished, runs the Unity compile check (`commands.smoke`) and reports its exit code
+6. Confirms the agent finished, runs the Unity compile check (`commands.compile` when set, else `commands.smoke`) and reports its exit code
 7. Prints "Implementation Complete: [title]" with files, test function count,
    Verification and a `Run result:` line; next step `/code-review` then `/story-done`
 8. Overwrites the `<!-- CHECKPOINT -->` block in `active.md`
@@ -338,6 +338,34 @@ The `full` column of the file-check table has its own STOP rule, so the
 - [ ] `ScreenshotOnArg.cs` is written only after its ask, at `Assets/Scripts/Core/Capture/`, exactly as run-and-observe.md gives it
 - [ ] If the user declines that ask, the result is `Run result: NOT VERIFIED — ScreenshotOnArg.cs not written`, not an observation
 - [ ] Verification names `commands.smoke` and its exit code
+
+---
+
+### Case 6b: Unity — `commands.compile` set, parse check runs it first
+
+**Fixture:**
+- `project.yaml`: `engine.name: Unity`, `specialists.code: unity-specialist`,
+  `commands.compile: "bash tools/compile-check.sh"` and `commands.smoke` both set,
+  `modes.workflow: minimal`, `qa.level: minimal`
+- A Logic story with `Requirement: Brief MVP feature 2`; the project has `Assets/`
+- `tools/compile-check.sh` exits `3` (no editor reachable for this project)
+
+**Input:** `/dev-story production/epics/[slug]/story-002-[slug].md`
+
+**Expected behavior:**
+1. The parse check runs `commands.compile`, not `commands.smoke`, and needs no
+   editor executable from `commands.test` or `engine.path`
+2. Exit `3` is reported as `parse NOT VERIFIED`, never as a pass; `commands.smoke`
+   is not run as a substitute
+3. If the project documents a compile fallback, the summary names the tool that
+   answered; if not, the verification line stays `NOT VERIFIED — <reason>`
+4. With the same fixture and exit `1`, the summary quotes the error lines and the
+   story is not reported as parsing; with exit `0` it names the command and `0`
+
+**Assertions:**
+- [ ] The verification line names `commands.compile` and its exit code
+- [ ] Exit `3` never produces a parse pass, and never silently falls through to `commands.smoke`
+- [ ] With `commands.compile` unset (Case 6) the check is `commands.smoke`, unchanged
 
 ---
 

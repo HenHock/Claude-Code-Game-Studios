@@ -226,7 +226,8 @@ nothing to check: tests are waived.
 **Does it parse?** Run the check whose exit code answers it, and report the
 command, the exit code and any error lines:
 
-- **Unity:** read `references/engine-checks.md`. The executable is the one
+- **Unity:** read `references/engine-checks.md`. With `commands.compile` set, run
+  it: it needs no editor executable. Otherwise the executable is the one
   `commands.test` names (a wrapper such as `bash run-tests.sh` is not the
   editor), else `engine.path`. Never search the disk for one: when neither
   runs, the check is not verified.
@@ -271,7 +272,8 @@ pass when steps did not run.
 
 This skill pre-approves no editor executable. A Unity editor run through `engine.path` or
 the executable `commands.test` names asks first: the user approves it once, or
-adds `Bash(<that executable> *)` to `.claude/settings.local.json`.
+adds `Bash(<that executable> *)` to `.claude/settings.local.json`. A
+`commands.compile` script asks first the same way, unless the user allowed it.
 
 ## Phase 7: Summary, files, checkpoint
 

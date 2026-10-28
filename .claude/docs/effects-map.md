@@ -1778,6 +1778,7 @@ commands:
   test:  "\"<Unity editor>\" -batchmode -runTests -projectPath . -testPlatform EditMode -testResults test-results/editmode.xml"
   run:   "Builds/<Target>/<Game>.exe -screen-width 1280 -screen-height 720 -screen-fullscreen 0"
   smoke: "\"<Unity editor>\" -batchmode -quit -projectPath . -logFile -"
+  compile: "bash tools/compile-check.sh"   # optional; exit 0 compiles, 1 errors or warnings, 3 could not verify
 ```
 
 Note that `build` is the one row the simple form suits least: a build target
@@ -1813,7 +1814,8 @@ keys are inside the locked file, not a local override).
 | `build` | Full project build for CI or release. `/smoke-check` runs it only as the WAIVED-path build check when `commands.smoke` is unset; `project-coherence.sh` (which `/smoke-check` runs first) checks the export preset it names, and `/launch-checklist` only asks whether the build produces a valid artifact. |
 | `test` | Run the full test suite. Run by `/smoke-check` and, narrowed to the affected suite, by `/hotfix`, `/bug-report` (verify mode) and `/day-one-patch`; `project-coherence.sh` checks the runner it names. `/regression-suite` does **not** run it. |
 | `run` | Launch the **game** windowed at a fixed resolution — not the editor. Used by `/dev-story` Phase 6 step 4 to observe the feature and retain a screenshot; see `.claude/docs/run-and-observe.md` for the capture flags that are appended to it. |
-| `smoke` | Minimal "does it boot?" check. Run by `/dev-story` as the Unity parse check (Phase 6 step 2), and by `/smoke-check` as the build check when `qa.level: minimal` waives tests. |
+| `smoke` | Minimal "does it boot?" check. Run by `/dev-story` as the Unity parse check (Phase 6 step 2) when `commands.compile` is unset, and by `/smoke-check` as the build check when `qa.level: minimal` waives tests. |
+| `compile` | Optional compile check with a fixed exit contract: `0` the project compiles with no errors or warnings, `1` it does not, `3` could not verify (no editor reachable for this project). `/dev-story` runs it as the Unity parse check (Phase 6 step 2) ahead of `commands.smoke`; exit `3` is `parse NOT VERIFIED`, never a pass, and the project's documented compile fallback is used when it names one. Unset: `/dev-story` runs `commands.smoke`. No other skill reads it. |
 
 ---
 
@@ -1845,7 +1847,7 @@ Users override per-project as needed via `/settings commands.<field>=<value>` or
 | **smoke-check** | Runs `commands.test`, or the engine's default when it is unset. Critical path for QA hand-off. |
 | **launch-checklist** | Emits a checklist **item** asking whether the build produces a valid artifact. It does **not** run `commands.build`; the verification is a human step. |
 | **validate-push.sh** | Does **not** read `commands.*`. It warns on pushes to protected branches (`main`/`master`/`release/*`) and runs no build or smoke command — the block path in it is commented out, so it never fails a push. |
-| **dev-story** | Phase 6 step 2 is the parse check: `commands.smoke`. Phase 6 step 4 runs `commands.run` — the windowed game launch — to observe the feature and retain a screenshot (`.claude/docs/run-and-observe.md`). |
+| **dev-story** | Phase 6 step 2 is the parse check: `commands.compile` when set, else `commands.smoke`. Phase 6 step 4 runs `commands.run` — the windowed game launch — to observe the feature and retain a screenshot (`.claude/docs/run-and-observe.md`). |
 | **regression-suite** | Maps coverage by **globbing test filenames**. It does **not** invoke `commands.test`, so coverage here means "a test file exists", never "a test passed". |
 
 ---
