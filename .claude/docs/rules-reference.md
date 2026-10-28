@@ -31,7 +31,7 @@ reason (`session_start`, `path_glob_match`, `nested_traversal`, `include`,
 
 **Globs match regardless of case.** Claude Code 2.1.282 matches `paths:`
 gitignore-style and case-insensitively (observed; the docs do not say), so
-`Assets/**/UI/**` also matches the template's lowercase `assets/ui/` art. That is why
+`**/Assets/**/UI/**` also matches the template's lowercase `assets/ui/` art. That is why
 the Unity code globs below name their file types.
 
 Paths are Unity's. Folder names are shown in one case;
@@ -39,33 +39,38 @@ each rule's own globs list the case variants (`{AI,Ai,ai}`).
 
 | Rule File | Path Pattern | Enforces |
 | ---- | ---- | ---- |
-| `harness.md` | `Assets/**/*.cs` | The H-rules: seeded randomness, save/load, commands, data, sim/presentation split, capture, text profiles. Every code file, every system |
-| `unity-folders.md` | `Assets/**` | Unity folder layout: by feature not asset type, one feature path mirrored under Content, Scripts/Core, Testing, Debugging, Editor and Configs; asmdef per root; plugins each with an asmdef |
-| `gameplay-code.md` | `Assets/**/{Gameplay,gameplay}/**/*.cs` | Data-driven values, delta time, no UI references |
-| `engine-code.md` | `Assets/**/{Core,core}/**/*.cs` | Zero allocs in hot paths, thread safety, API stability |
-| `ai-code.md` | `Assets/**/{AI,Ai,ai}/**/*.cs` | Performance budgets, debuggability, data-driven params |
-| `network-code.md` | `Assets/**/{Networking,networking,Network,network}/**/*.cs` | Server-authoritative, versioned messages, security |
-| `ui-code.md` | `Assets/**/{UI,Ui,ui}/**/*.cs` | No game state ownership, localization-ready, accessibility |
+| `harness.md` | `**/Assets/**/*.cs` | The H-rules: seeded randomness, save/load, commands, data, sim/presentation split, capture, text profiles. Every code file, every system |
+| `unity-folders.md` | `**/Assets/**` | Unity folder layout: by feature not asset type, one feature path mirrored under Content, Scripts/Core, Testing, Debugging, Editor and Configs; asmdef per root; plugins each with an asmdef |
+| `gameplay-code.md` | `**/Assets/**/{Gameplay,gameplay}/**/*.cs` | Data-driven values, delta time, no UI references |
+| `engine-code.md` | `**/Assets/Scripts/Core/Infrastructure/**/*.cs` | Zero allocs in hot paths, thread safety, API stability. Scoped to the Infrastructure feature, since `Core` holds gameplay logic in this layout |
+| `ai-code.md` | `**/Assets/**/{AI,Ai,ai}/**/*.cs` | Performance budgets, debuggability, data-driven params |
+| `network-code.md` | `**/Assets/**/{Networking,networking,Network,network}/**/*.cs` | Server-authoritative, versioned messages, security |
+| `ui-code.md` | `**/Assets/**/{UI,Ui,ui}/**/*.cs` | No game state ownership, localization-ready, accessibility |
 | `design-docs.md` | `design/gdd/**` | Required sections per `modes.workflow` (8 at `full`, 5 at `standard`), formula format, edge cases |
 | `narrative.md` | `design/narrative/**` | Lore consistency, character voice, canon levels |
-| `data-files.md` | `Assets/**/{Data,data}/**/*.json` | JSON validity, naming conventions, schema rules |
-| `test-standards.md` | `tests/**` · `Assets/Scripts/Testing/**/*.cs` | Test naming, coverage requirements, fixture patterns |
+| `data-files.md` | `**/Assets/**/{Data,data}/**/*.json` | JSON validity, naming conventions, schema rules |
+| `test-standards.md` | `tests/**` · `**/Assets/Scripts/Testing/**/*.cs` | Test naming, coverage requirements, fixture patterns |
 | `prototype-code.md` | `prototypes/**` | Relaxed standards, README required, hypothesis documented |
-| `shader-code.md` | `Assets/**/*.{shader,hlsl,cginc,compute,shadergraph}` | Naming conventions, performance targets, cross-platform rules |
-| `scene-files.md` | `**/*.unity`, `**/*.prefab`, `Assets/**/*.asset` | Hand-edit limits for editor-written scene and asset files |
+| `shader-code.md` | `**/Assets/**/*.{shader,hlsl,cginc,compute,shadergraph}` | Naming conventions, performance targets, cross-platform rules |
+| `scene-files.md` | `**/*.unity`, `**/*.prefab`, `**/Assets/**/*.asset` | Hand-edit limits for editor-written scene and asset files |
 | `agent-memory.md` | `.claude/agent-memory/**` | The one place an agent may write unasked — and why a temporary absence must never be recorded as a durable fact |
 | `skill-authoring.md` | `.claude/skills/**`, `.claude/agents/**` | A check must be able to report that it did not run — the five obligations for verdicts, defaults, skips, sourcing and derived coverage |
 
 Each engine-facing rule loads on the Unity layout:
 
-- **Code rules** (`gameplay`, `engine`, `ai`, `network`, `ui`) match
-  `Assets/**/<System>/**/*.cs` (`Core`,
-  `AI`, `Networking`/`Network`, `UI` for the others).
-- **`data-files.md`** matches `Assets/**/Data/**/*.json`
+- **The `**/` prefix is deliberate.** `paths:` globs are anchored at the repo root, so a bare
+  `Assets/**` matches only a root-level `Assets/`. With `unity.project_root` set
+  (`<repo>/<ProjectName>/Assets`) it matches nothing, and every rule below stays silent. `**/Assets/`
+  matches both layouts. Checked against gitignore-style matching and `minimatch`: with the prefix, a
+  nested project gets the same hits as a root-level one.
+- **Code rules** (`gameplay`, `ai`, `network`, `ui`) match
+  `**/Assets/**/<System>/**/*.cs` (`Gameplay`, `AI`, `Networking`/`Network`, `UI`).
+  `engine-code.md` is narrower: `**/Assets/Scripts/Core/Infrastructure/**/*.cs`.
+- **`data-files.md`** matches `**/Assets/**/Data/**/*.json`
   — JSON only, so C# in a `Data/` folder does not pick up its file-naming rule.
 - **`shader-code.md`** matches shader files by type: `.shader`,
   `.hlsl`, `.cginc`, `.compute`, `.shadergraph`.
-- **`test-standards.md`** matches `Assets/Scripts/Testing/**/*.cs`.
+- **`test-standards.md`** matches `**/Assets/Scripts/Testing/**/*.cs`.
 
 > **`skill-authoring.md` is the odd one out and deliberately so.** Every other
 > rule here scopes a *game* directory; that one scopes the **framework's own**

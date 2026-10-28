@@ -1,6 +1,6 @@
 ---
 paths:
-  - "Assets/**/{Networking,networking,Network,network}/**/*.cs"
+  - "**/Assets/**/{Networking,networking,Network,network}/**/*.cs"
 ---
 
 # Network Code Rules

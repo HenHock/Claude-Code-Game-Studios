@@ -2,7 +2,7 @@
 paths:
   - "**/*.unity"
   - "**/*.prefab"
-  - "Assets/**/*.asset"
+  - "**/Assets/**/*.asset"
 ---
 
 # Scene and Asset File Rules

@@ -1,7 +1,7 @@
 ---
 paths:
   - "tests/**"
-  - "Assets/Scripts/Testing/**/*.cs"
+  - "**/Assets/Scripts/Testing/**/*.cs"
 ---
 
 # Test Standards

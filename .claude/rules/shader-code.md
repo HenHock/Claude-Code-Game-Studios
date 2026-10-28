@@ -1,6 +1,6 @@
 ---
 paths:
-  - "Assets/**/*.{shader,hlsl,cginc,compute,shadergraph}"
+  - "**/Assets/**/*.{shader,hlsl,cginc,compute,shadergraph}"
 ---
 
 # Shader Code Standards

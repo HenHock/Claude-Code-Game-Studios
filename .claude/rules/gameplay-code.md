@@ -1,6 +1,6 @@
 ---
 paths:
-  - "Assets/**/{Gameplay,gameplay}/**/*.cs"
+  - "**/Assets/**/{Gameplay,gameplay}/**/*.cs"
 ---
 
 # Gameplay Code Rules

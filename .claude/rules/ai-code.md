@@ -1,6 +1,6 @@
 ---
 paths:
-  - "Assets/**/{AI,Ai,ai}/**/*.cs"
+  - "**/Assets/**/{AI,Ai,ai}/**/*.cs"
 ---
 
 # AI Code Rules

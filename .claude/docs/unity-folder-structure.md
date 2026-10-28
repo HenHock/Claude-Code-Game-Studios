@@ -2,7 +2,7 @@
 
 The single source of truth for where every Unity file goes. Short forms of it:
 `.claude/docs/directory-structure.md` (always loaded), `.claude/rules/unity-folders.md`
-(loads on `Assets/**`), `.claude/hooks/inject-unity-layout.sh` (every spawned
+(loads on `**/Assets/**`), `.claude/hooks/inject-unity-layout.sh` (every spawned
 agent) and the advisory layout rule in `.claude/scripts/write-guard.sh`. If they
 disagree, this file wins.
 

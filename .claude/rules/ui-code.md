@@ -1,6 +1,6 @@
 ---
 paths:
-  - "Assets/**/{UI,Ui,ui}/**/*.cs"
+  - "**/Assets/**/{UI,Ui,ui}/**/*.cs"
 ---
 
 # UI Code Rules

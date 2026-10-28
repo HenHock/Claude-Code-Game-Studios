@@ -1,6 +1,6 @@
 ---
 paths:
-  - "Assets/**"
+  - "**/Assets/**"
 ---
 
 # Unity Folder Layout Rules

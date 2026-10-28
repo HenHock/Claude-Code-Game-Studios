@@ -1,6 +1,6 @@
 ---
 paths:
-  - "Assets/**/*.cs"
+  - "**/Assets/**/*.cs"
 ---
 
 # Harness Rules (Agent-Legible Game)
