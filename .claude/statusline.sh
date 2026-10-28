@@ -49,15 +49,24 @@ if command -v jq &>/dev/null; then
   used_pct=$(echo "$input" | jq -r '.context_window.used_percentage // empty')
   cwd=$(echo "$input" | jq -r '.workspace.project_dir // .workspace.current_dir // .cwd // ""')
 else
-  model=$(echo "$input" | grep -oE '"display_name"[[:space:]]*:[[:space:]]*"[^"]*"' | head -1 | sed 's/.*: *"//;s/"//')
-  used_pct=$(echo "$input" | grep -oE '"used_percentage"[[:space:]]*:[[:space:]]*[0-9]+' | head -1 | sed 's/.*: *//')
-  cwd=$(echo "$input" | grep -oE '"project_dir"[[:space:]]*:[[:space:]]*"[^"]*"' | head -1 | sed 's/.*: *"//;s/"//')
-  [ -z "$cwd" ] && cwd=$(echo "$input" | grep -oE '"current_dir"[[:space:]]*:[[:space:]]*"[^"]*"' | head -1 | sed 's/.*: *"//;s/"//')
+  # No jq (the Git Bash default): bash's own regex, no fork. Each field was an
+  # `echo | grep | head | sed` pipeline, about 0.25 s apiece on Windows.
+  model="" used_pct="" cwd=""
+  _re='"display_name"[[:space:]]*:[[:space:]]*"([^"]*)"'
+  [[ $input =~ $_re ]] && model="${BASH_REMATCH[1]}"
+  _re='"used_percentage"[[:space:]]*:[[:space:]]*([0-9]+)'
+  [[ $input =~ $_re ]] && used_pct="${BASH_REMATCH[1]}"
+  _re='"project_dir"[[:space:]]*:[[:space:]]*"([^"]*)"'
+  [[ $input =~ $_re ]] && cwd="${BASH_REMATCH[1]}"
+  if [ -z "$cwd" ]; then
+    _re='"current_dir"[[:space:]]*:[[:space:]]*"([^"]*)"'
+    [[ $input =~ $_re ]] && cwd="${BASH_REMATCH[1]}"
+  fi
   [ -z "$model" ] && model="Unknown"
 fi
 
 # Normalize Windows paths
-cwd=$(echo "$cwd" | sed 's|\\|/|g')
+cwd="${cwd//\\//}"
 [ -z "$cwd" ] && cwd="."
 
 # --- Context usage ---
@@ -76,8 +85,33 @@ fi
 # source's exit status.
 project_yaml="$cwd/project.yaml"
 yaml_helper="$cwd/.claude/hooks/yaml-helper.sh"
+
+# --- Config cache ---
+# Stage, rigor and workflow come from project.yaml and each read starts Python
+# (~0.3 s on Windows), on every render. Cache the resolved values and reuse them
+# while the cache is newer than every file they derive from; `-nt` is a builtin,
+# so a warm render spawns nothing. Only a stage that project.yaml sets is cached:
+# the auto-detect ladder below reads the tree, which this file's age cannot track.
+cfg_cache="$cwd/production/session-state/.statusline-cache"
+cached=false
+stage="" rigor="" rigor_val="" _wf=""
+if [ -f "$cfg_cache" ] && [ ! "$project_yaml" -nt "$cfg_cache" ] \
+   && [ ! "$cwd/project.local.yaml" -nt "$cfg_cache" ] && [ ! "$yaml_helper" -nt "$cfg_cache" ]; then
+  while IFS='=' read -r _k _v; do
+    case "$_k" in
+      stage) stage="$_v" ;;
+      rigor) rigor="$_v" ;;
+      rigor_val) rigor_val="$_v" ;;
+      wf) _wf="$_v" ;;
+    esac
+  done < "$cfg_cache"
+  [ -n "$stage" ] && cached=true
+  [ "$cached" = true ] || { stage="" rigor="" rigor_val="" _wf=""; }
+fi
+
 helper=false
-if [ -f "$yaml_helper" ]; then
+stage_from_yaml=false
+if [ "$cached" = false ] && [ -f "$yaml_helper" ]; then
   source "$yaml_helper" 2>/dev/null
   command -v get_yaml_key >/dev/null 2>&1 && helper=true
   [ "$helper" = true ] && [ -f "$project_yaml" ] && _yaml_helper_resolve_python >/dev/null 2>&1
@@ -88,6 +122,7 @@ fi
 stage=""
 if [ -f "$project_yaml" ] && [ "$helper" = true ]; then
   stage=$(get_yaml_key "$project_yaml" project.stage 2>/dev/null)
+  [ -n "$stage" ] && stage_from_yaml=true
 fi
 # Priority 2: legacy stage.txt fallback
 if [ -z "$stage" ]; then
@@ -176,9 +211,9 @@ fi
 # Suppress instead of guessing, matching the unconfigured-project behaviour: no
 # config, no claim. Suppression is correct rather than lossy — the fronted knobs
 # disagree with each other in this state, so there is no single honest posture.
-rigor=""
-rigor_val=""   # the resolved rigor, kept even when the displayed posture is suppressed
-if [ -f "$project_yaml" ] && [ "$helper" = true ]; then
+# (rigor and rigor_val are "" here, or the cached values; rigor_val is the
+# resolved rigor, kept even when the displayed posture is suppressed)
+if [ "$cached" = false ] && [ -f "$project_yaml" ] && [ "$helper" = true ]; then
   rigor=$(get_yaml_key "$project_yaml" modes.rigor 2>/dev/null)
   rigor_val="$rigor"
   if [ -z "$rigor" ]; then
@@ -222,8 +257,7 @@ fi
 # follows rigor. Gating on rigor alone left an explicit `workflow: minimal`
 # under another rigor showing Concept. Builtins only -- no spawn per story.
 path_pos=""
-_wf=""
-if [ -f "$project_yaml" ] && [ "$helper" = true ]; then
+if [ "$cached" = false ] && [ -f "$project_yaml" ] && [ "$helper" = true ]; then
   _wf="$rigor_val"
   IFS= read -r -d '' _yaml < "$project_yaml"
   case "$_yaml" in
@@ -231,6 +265,9 @@ if [ -f "$project_yaml" ] && [ "$helper" = true ]; then
       _w=$(get_yaml_key "$project_yaml" modes.workflow 2>/dev/null)
       [ -n "$_w" ] && _wf="$_w" ;;
   esac
+fi
+if [ "$cached" = false ] && [ "$stage_from_yaml" = true ] && [ -d "${cfg_cache%/*}" ]; then
+  printf 'stage=%s\nrigor=%s\nrigor_val=%s\nwf=%s\n' "$stage" "$rigor" "$rigor_val" "$_wf" > "$cfg_cache" 2>/dev/null
 fi
 if [ "$_wf" = "minimal" ]; then
   _total=0; _done=0
