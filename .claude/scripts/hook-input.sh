@@ -52,7 +52,18 @@ while [ $# -gt 0 ]; do
   esac
 done
 case "$NEWF" in ""|/*|[A-Za-z]:[\\/]*) ;; *) NEWF="$PWD/$NEWF" ;; esac
-INPUT=$(cat)
+# Bounded stdin read: a bare `$(cat)` blocks forever when the caller never
+# closes the pipe, leaving an orphan bash.exe. `-d ''` reads to EOF and `-t 2`
+# caps the first wait. Bash takes a pipe a byte at a time (about 30 KB/s under
+# Git Bash), so a payload over some 60 KB, a big Write, out-runs that clock
+# while still arriving: the status is then above 128 with the start of it read,
+# and `timeout 3 cat` takes the rest, quick when data flows and cut off at 3 s
+# when it does not. A caller that goes quiet costs 5 s at most.
+INPUT=""
+IFS= read -r -t 2 -d '' INPUT; _rc=$?
+if [ "$_rc" -gt 128 ] && command -v timeout >/dev/null 2>&1; then
+  INPUT="$INPUT$(timeout 3 cat 2>/dev/null)"
+fi
 
 if [ -n "$ROOT_ARG" ]; then
   cd "$ROOT_ARG" 2>/dev/null || { echo "hook-input: cannot read root $ROOT_ARG" >&2; exit 1; }

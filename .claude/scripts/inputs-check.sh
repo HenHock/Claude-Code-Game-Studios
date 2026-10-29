@@ -69,7 +69,18 @@ while [ $# -gt 0 ]; do
 done
 
 if [ -n "$FROM" ]; then
-  if [ "$FROM" = "-" ]; then FROM_TEXT=$(cat)
+  if [ "$FROM" = "-" ]; then
+    # Bounded stdin read: a bare `$(cat)` blocks forever when the caller never
+    # closes the pipe. `-d ''` reads to EOF and `-t 2` caps the first wait. Bash
+    # takes a pipe a byte at a time (about 30 KB/s under Git Bash), so a long
+    # list can out-run that clock while still arriving: the status is then above
+    # 128 with the start of it read, and `timeout 3 cat` takes the rest. A caller
+    # that goes quiet costs 5 s at most.
+    FROM_TEXT=""
+    IFS= read -r -t 2 -d '' FROM_TEXT; _rc=$?
+    if [ "$_rc" -gt 128 ] && command -v timeout >/dev/null 2>&1; then
+      FROM_TEXT="$FROM_TEXT$(timeout 3 cat 2>/dev/null)"
+    fi
   elif [ -f "$FROM" ]; then FROM_TEXT=$(cat "$FROM")
   else echo "inputs-check: cannot read --from file $FROM" >&2; exit 1
   fi
