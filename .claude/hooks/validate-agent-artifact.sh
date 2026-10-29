@@ -55,10 +55,16 @@ fi
 #   "last_assistant_message": "..." }
 
 # Bounded stdin read: a bare `$(cat)` blocks forever when the caller never
-# closes the pipe, leaving an orphan bash.exe. `-d ''` reads to EOF, `-t 5` caps
-# the wait, partial input survives a timeout, and the non-zero status at EOF is
-# ignored.
-IFS= read -r -t 5 -d '' INPUT || true
+# closes the pipe, leaving an orphan bash.exe. `-d ''` reads to EOF and `-t 2`
+# caps the first wait. Bash takes a pipe a byte at a time (about 30 KB/s under
+# Git Bash), so a payload over some 60 KB, a big Write, out-runs that clock while
+# still arriving: the status is then above 128 with the start of it read, and
+# `timeout 3 cat` takes the rest. A caller that goes quiet costs 5 s at most.
+INPUT=""
+IFS= read -r -t 2 -d '' INPUT; _rc=$?
+if [ "$_rc" -gt 128 ] && command -v timeout >/dev/null 2>&1; then
+  INPUT="$INPUT$(timeout 3 cat 2>/dev/null)"
+fi
 
 # Claude Code's internal agents arrive with an empty agent_type
 # (log-agent-stop.sh skips them for the same reason).
