@@ -45,6 +45,10 @@
 [Specific, actionable guidance from the ADR. Do not paraphrase in ways that
 change meaning. This is what the programmer reads instead of the ADR.]
 
+**Extension (rule E1):** [the contract and registry or DI collection this story
+builds or uses, and how a later feature joins with its own classes plus one
+registration — or `N/A — reason`]
+
 ---
 
 ## Out of Scope

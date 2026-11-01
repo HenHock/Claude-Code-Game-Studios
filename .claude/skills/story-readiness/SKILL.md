@@ -169,6 +169,12 @@ lowers READY by itself.
 - [ ] **Out of scope stated**: an Out of Scope section, or wording that leaves the
   boundary unambiguous.
 - [ ] **Dependencies listed**: each story this one needs, or "None" stated.
+- [ ] **Extension point named** (rule E1): the story names the contract and the
+  registry or DI collection a later feature joins with its own classes plus one
+  registration, or states `Extension: N/A — [reason]`. A story that adds or touches
+  a shared mechanism and names neither fails; the Fix names what to add. A
+  dependency story marked `Needs Rework` for an extension blocker is listed here
+  by name: the story may start only on the user's say-so.
 
 ### Open Questions
 

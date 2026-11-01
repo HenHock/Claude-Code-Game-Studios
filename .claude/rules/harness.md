@@ -56,6 +56,25 @@ per-system rules (`gameplay-code.md`, `engine-code.md`, …) and agree with them
 - **H9** Keep the change to the smallest step the verification loop can check.
   Update a baseline (save, capture, profile) only on purpose, never to make a
   failing check pass. Unity notes: `docs/engine-reference/unity/harness/small-steps.md`.
+- **E1 Design for extension** (applies to every shared mechanism above: save/load,
+  commands, tuning, capture, profiling, model registration, DI wiring). Plan every
+  change by asking how the next feature joins it. A new feature must plug in with
+  its own classes plus one registration (a contract interface collected by a
+  registry or by DI, like `CommandRegistry`), never by editing shared
+  infrastructure: no serializer, file DTO, `switch` over feature types, container
+  or test helper that names a feature. Shared infrastructure must not depend on a
+  feature folder. Name serialization code for what it does (*Snapshot*, *Command*);
+  keep the generic `State` words (`IState`, `*State`) for the feature-state layer.
+  Applies to what the change adds or touches; an existing coupling you find is
+  reported (reopen the finished story), not silently worked around.
+  Before you add a contract interface, search the engine and installed packages
+  (VContainer, UniTask, R3, the Unity APIs) for one with the same shape and the same
+  runtime behaviour, and use it instead (for example `VContainer.Unity.IInstaller`).
+  Add your own only for a shape or behaviour they lack: a different signature, a
+  domain meaning, or a runtime side effect (VContainer ticks every `ITickable`
+  registration itself, so a controller list driven by one root needs its own
+  contract). Say in the story which package contract you checked and why it was
+  kept or rejected.
 
 ## Example (pseudocode, any engine)
 

@@ -124,6 +124,11 @@ Identify the system category (engine, gameplay, AI, networking, UI, tools) and e
 - [ ] Proper layer separation (UI does not own game state)
 - [ ] Events/signals used for cross-system communication
 - [ ] Consistent with established patterns in the codebase
+- [ ] Extensible by registration (rule E1): a new feature joins through its own
+  classes plus one registration; no shared serializer, DTO, `switch`, container,
+  model or test helper names a feature, and infrastructure does not depend on a
+  feature folder. A coupling found is a finding with the smallest contract-based
+  fix, and the story that owns it is reopened (`Needs Rework`)
 
 **SOLID:**
 - [ ] Single Responsibility: Each class has one reason to change

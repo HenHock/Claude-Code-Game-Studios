@@ -171,6 +171,10 @@ paste whole documents into it.
      added to save/load in this story, with a round-trip test. The rules bind
      the code this story adds or touches, only where the project has that kind
      of logic; do not rewrite existing code to satisfy them."
+  8. The story's extension note and "Rule E1 in `.claude/rules/harness.md`: a new
+     feature joins through its own classes plus one registration; shared
+     serializers, DTOs, models, containers and test helpers name no feature.
+     Report any existing coupling that blocks this instead of working around it."
 - **Tests,** by `qa.level`, for Logic and Integration stories:
   - `minimal`: "Do not write a test file for this story — test evidence is waived at
     `qa.level: minimal`." Say it: an omitted line and a forgotten one look the same
@@ -274,6 +278,15 @@ This skill pre-approves no editor executable. A Unity editor run through `engine
 the executable `commands.test` names asks first: the user approves it once, or
 adds `Bash(<that executable> *)` to `.claude/settings.local.json`. A
 `commands.compile` script asks first the same way, unless the user allowed it.
+
+**No Editor open for this project.** Do not ask the user to open one. When
+`commands.compile` exits `3` or the run-and-observe step finds no Editor, launch a
+headless batch-mode Editor from `engine.path` (approval as above), compile, run
+the tests and the harness loop against it, and exit only the Editor you launched.
+Never search the disk for the executable and never touch a user's Editor. What a
+headless Editor cannot show (feel, timing, a screenshot it cannot capture) is the
+only thing left to the user, and the report names it. State in the report which
+happened: `headless Editor launched`, or `NOT VERIFIED — <reason>`.
 
 ## Phase 7: Summary, files, checkpoint
 

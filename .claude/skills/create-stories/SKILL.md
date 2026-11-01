@@ -208,6 +208,15 @@ UI last. For each story:
   applying, the first stories of the first epic build the harness foundation
   itself (seeded randomness, save/load, the command entry point), ahead of any
   feature that relies on it. With no ADR, plan them all.
+- **Extension (rule E1, `.claude/rules/harness.md`):** write into Implementation
+  Notes the extension point the story builds or uses (the contract and the registry
+  or DI collection) and how a later feature joins it with its own classes plus one
+  registration, without editing shared code. Read the epic's other stories, done and
+  not yet done: where a finished story's code would force that edit, say so in the
+  new story and flag the finished one for rework. A story with no shared mechanism
+  writes `Extension: N/A — [reason]`. Never leave it blank. When the story adds a
+  contract interface, first check the installed packages and the engine for one with
+  the same shape and name it in the story; reuse it unless the shape differs.
 
 ## Phase 5: QA lead review
 
