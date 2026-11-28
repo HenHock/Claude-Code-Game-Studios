@@ -6,7 +6,7 @@
 files. It reads the target files and the project coding standards (Phase 1),
 resolves the engine specialists from `project.yaml` (Phase 2), checks compliance
 with any referenced ADR by reading only its `## Decision` and `## Consequences`
-sections (Phase 3), then evaluates six standards checks, architecture and SOLID,
+sections (Phase 3), then evaluates eight standards checks, architecture and SOLID,
 and game-specific concerns (Phases 4–6). Applicable engine specialists — and
 `qa-tester` for Logic/Integration stories — are spawned in parallel, and every
 specialist finding is recorded with file/line, evidence and a VERIFIED /
@@ -54,7 +54,7 @@ Fixture defaults.
 
 **Fixture:**
 - `project.yaml`: `engine.name: Unity`, `specialists.code: unity-specialist`, `specialists.shader: null`, `specialists.ui: null`
-- `Assets/Scripts/Core/Gameplay/health_component.cs` meets all six Phase 4 checks:
+- `Assets/Scripts/Core/Gameplay/health_component.cs` meets all eight Phase 4 checks:
   - Doc comments (`##`) on every public method and the class
   - Every method under cyclomatic complexity 10 and under 40 lines
   - Dependencies injected; no singletons
@@ -71,14 +71,14 @@ Fixture defaults.
 2. Skill finds the `ADR-0004` reference in the file header
 3. Skill greps the ADR's `^## ` headings, then reads only the `## Decision` and `## Consequences` spans
 4. `unity-specialist` is spawned via `Agent` for the `.cs` file; `shader: null` and `ui: null` are treated as unset and not spawned
-5. Report shows ADR Compliance: COMPLIANT, Standards Compliance: 6/6 passing, Engine Specialist Findings: CLEAN, Testability: `N/A — no story path given`, and a Positive Observations section
+5. Report shows ADR Compliance: COMPLIANT, Standards Compliance: 8/8 passing, Engine Specialist Findings: CLEAN, Testability: `N/A — no story path given`, and a Positive Observations section
 6. Verdict is APPROVED
 7. Phase 9 `AskUserQuestion` offers [A] Run `/story-done` and [B] Stop here
 
 **Assertions:**
 - [ ] The ADR is read with a heading map and bounded reads of `## Decision` and `## Consequences`, not an unbounded full read
 - [ ] `unity-specialist` is spawned for the `.cs` file; no agent named `null` is spawned
-- [ ] Standards Compliance reads `6/6 passing` and ADR Compliance reads COMPLIANT
+- [ ] Standards Compliance reads `8/8 passing` and ADR Compliance reads COMPLIANT
 - [ ] Testability reads `N/A — no story path given`; no `qa-tester` is spawned without a story
 - [ ] Positive Observations section is present
 - [ ] Verdict is APPROVED and Phase 9 offers `/story-done` or stop
@@ -102,7 +102,7 @@ Fixture defaults.
 **Expected behavior:**
 1. Skill searches the file header and `git log --oneline -- Assets/Scripts/Core/UI/inventory_ui.cs` for `ADR-NNNN` references and finds none
 2. Output notes: "No ADR references found — ADR compliance check skipped. For full ADR compliance review, provide the story path: `/code-review [files] [story-path]`."
-3. Standards Compliance shows 4/6 passing and lists the failures with line references: the two undocumented methods and the singleton at lines 42 and 87
+3. Standards Compliance shows 6/8 passing and lists the failures with line references: the two undocumented methods and the singleton at lines 42 and 87
 4. Required Changes lists the missing doc comments and the singleton, with dependency injection as the fix
 5. Verdict is CHANGES REQUIRED
 6. Phase 9 offers [A] Fix the issues and re-run `/code-review`, [B] Run `/story-done` anyway with noted exceptions, [C] Stop here
@@ -111,7 +111,7 @@ Fixture defaults.
 - [ ] The "No ADR references found" note names the story-path form of the command
 - [ ] Missing doc comments are listed with method names (`refresh_slots`, `sort_items`), not only line references
 - [ ] Singleton usage is flagged with file and line numbers (42, 87)
-- [ ] Standards Compliance reads `4/6 passing`
+- [ ] Standards Compliance reads `6/8 passing`
 - [ ] Verdict is CHANGES REQUIRED and Phase 9 offers the three CHANGES REQUIRED options
 - [ ] Skill does not edit the file
 
@@ -124,7 +124,7 @@ Fixture defaults.
 - `Assets/Scripts/Core/Save/save_system.cs` header: `# Implements ADR-0010 (docs/architecture/adr-0010-save-format.md)`
 - `adr-0010-save-format.md` `## Decision`: save data goes through `SaveService` as JSON; direct `FileAccess` writes from gameplay code are explicitly rejected
 - `save_system.cs` writes save data with `FileAccess.open(..., FileAccess.WRITE)` directly at line 58
-- Code otherwise meets all six standards checks
+- Code otherwise meets all eight standards checks
 
 **Input:** `/code-review Assets/Scripts/Core/Save/save_system.cs`
 
@@ -199,7 +199,7 @@ Fixture defaults.
 
 **Fixture:**
 - `project.yaml` has no `engine.name`; `.claude/docs/technical-preferences.md` reads `[TO BE CONFIGURED]`
-- `Assets/Scripts/Core/Gameplay/loot_table.cs` meets all six Phase 4 checks and raises no architecture, SOLID or game-specific concern
+- `Assets/Scripts/Core/Gameplay/loot_table.cs` meets all eight Phase 4 checks and raises no architecture, SOLID or game-specific concern
 
 **Input:** `/code-review Assets/Scripts/Core/Gameplay/loot_table.cs`
 
@@ -218,7 +218,7 @@ Fixture defaults.
 
 **Fixture:**
 - `project.yaml`: `engine.name: Unity`, `specialists.code: unity-specialist`
-- `Assets/Scripts/Core/Gameplay/stamina.cs` meets all six Phase 4 checks and raises no
+- `Assets/Scripts/Core/Gameplay/stamina.cs` meets all eight Phase 4 checks and raises no
   architecture, SOLID or game-specific concern; the specialist reports it clean
 - Its header reads `# Implements ADR-0008 (docs/architecture/adr-0008-stamina.md)`,
   and no such file exists

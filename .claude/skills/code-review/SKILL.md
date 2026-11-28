@@ -113,6 +113,13 @@ Identify the system category (engine, gameplay, AI, networking, UI, tools) and e
 - [ ] Dependencies are injected (no static singletons for game state)
 - [ ] Configuration values loaded from data files
 - [ ] Systems expose interfaces (not concrete class dependencies)
+- [ ] Names say what the thing holds: asset files, data files, scenes and config types the change adds or touches
+  (no `Asset`/`Assets` suffix on a concrete config, no bare `state.json`, no template leftover such as `SampleScene`)
+- [ ] No asset identified by a literal name, path, address or GUID in code or tests, `const` values included
+
+The last two follow `.claude/docs/unity-folder-structure.md`, "Asset names and references". Untouched files and
+engine- or package-generated names are not findings. For the naming check, list the changed files with `git log
+--name-status` or Glob the target folder; if neither shows which files changed, judge the target files only and say so.
 
 ---
 
@@ -240,7 +247,7 @@ Collect all specialist findings before producing output.
 ### Harness: [NOT ASSESSED / COMPLIANT / ISSUES FOUND]
 [Each H-rule checked, with result: pass, finding with file:line, or NOT ASSESSED and why. Quote the harness-check.sh lines]
 
-### Standards Compliance: [X/6 passing]
+### Standards Compliance: [X/8 passing]
 [List failures with line references; a missing doc comment names the method or class]
 
 ### Architecture: [NOT ASSESSED / CLEAN / MINOR ISSUES / VIOLATIONS FOUND]

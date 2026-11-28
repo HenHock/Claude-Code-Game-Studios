@@ -28,6 +28,13 @@ feature path under every root.
 - Do not create a new top-level `Assets/<X>/` outside Content, Scripts, Plugins,
   Settings, Configs, Resources (engine-reserved folders are fine).
 
+## Names and references
+
+- Name an asset and its data type for what it holds: `BallTuningConfig`, `ball_capture_state.json`. No
+  `Asset`/`Assets` suffix on a concrete config, no bare category (`state.json`), no template leftover (`SampleScene`).
+- Never identify an asset by a literal name, path or GUID in code or tests; use a serialized field, a config or an
+  Addressables reference.
+
 ## Example
 
 **Correct**:

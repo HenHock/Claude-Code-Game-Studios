@@ -127,6 +127,25 @@ Unity and its packages create these under `Assets/`. They are allowed and are
 not part of the layout: `StreamingAssets`, `Editor Default Resources`,
 `Gizmos`, `AddressableAssetsData`, `TextMesh Pro`.
 
+## Asset names and references
+
+Applies to the assets, types and references a change adds or touches.
+
+**Names say what the thing holds**, so it is clear without opening it:
+
+- A concrete config or data type and its asset: subject, then role (`BallTuningConfig`, `GameScenesConfig`,
+  `PC_RenderPipeline`, `PostProcessingVolumeProfile`). No `Asset`/`Assets` suffix; "asset" belongs only in the name
+  of a type that handles assets in general (`TestAssetFinder`).
+- A data file: `[system]_[content].json`, lowercase with underscores (`ball_capture_state.json`). A bare category
+  (`state.json`, `commands.json`, `data.json`, `config.json`) is not a name.
+- No template or placeholder leftovers (`SampleScene`, `SampleSceneProfile`, `New Material`).
+- Names an engine or package generates and manages itself keep their name.
+
+**References survive a rename or a move.** Code and tests never identify an asset by a literal name, path, address or
+GUID, including a `const` holding one. Use a serialized field, a config ScriptableObject or an Addressables reference.
+A test finds project assets through such a reference or by type. Temporary files a test creates itself are not
+project assets. A script outside Unity that must hold a path keeps it in one place, and a rename updates it.
+
 ## Anti-patterns
 
 - A type-first root folder: `Assets/Prefabs/`, `Assets/Materials/`,
